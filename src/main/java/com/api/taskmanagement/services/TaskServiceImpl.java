@@ -2,6 +2,7 @@ package com.api.taskmanagement.services;
 
 import com.api.taskmanagement.dto.TaskRequestDTO;
 import com.api.taskmanagement.dto.TaskResponseDTO;
+import com.api.taskmanagement.exception.ResourceNotFoundException;
 import com.api.taskmanagement.models.Task;
 import com.api.taskmanagement.repositories.TaskRepository;
 import jakarta.transaction.Transactional;
@@ -35,16 +36,17 @@ public class TaskServiceImpl implements TaskService{
     }
 
     @Override
+    @Transactional
     public Task getTaskById(Long id) {
         Optional<Task> task = taskRepository.findById(id);
         return task.orElseThrow( () ->
-                new RuntimeException("Task not found with id "+id));
+                new ResourceNotFoundException("Task not found with id "+id));
     }
 
     @Override
     public Task updateTask(TaskRequestDTO taskRequestDTO, Long id) {
         Task task = taskRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Task not found with id "+id)
+                () -> new ResourceNotFoundException("Task not found with id "+id)
         );
         task.setTitle(taskRequestDTO.getTitle());
         task.setDescription(taskRequestDTO.getDescription());
@@ -60,7 +62,7 @@ public class TaskServiceImpl implements TaskService{
         Task task = taskRepository
                 .findById(id)
                 .orElseThrow(
-                    () -> new RuntimeException("Task not found with id "+id));
+                    () -> new ResourceNotFoundException("Task not found with id "+id));
 
         taskRepository.delete(task);
 
